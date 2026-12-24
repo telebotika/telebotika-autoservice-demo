@@ -1,0 +1,19 @@
+{
+  "name": "telebotika-autoservice-demo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "migrate": "node scripts/migrate.js",
+    "seed": "node scripts/seed.js",
+    "check:netlify": "node scripts/check-netlify.mjs"
+  },
+  "dependencies": {
+    "@netlify/functions": "^6.0.3",
+    "express": "^5.2.1",
+    "pg": "^8.23.0",
+    "serverless-http": "^4.0.0"
+  }
+}
