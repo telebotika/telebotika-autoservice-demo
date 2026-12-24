@@ -1,0 +1,2120 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b0c0e" />
+    <title id="page-title">Запись в автосервис</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+      /* === ТЁМНЫЙ БРУТАЛЬНЫЙ ПРЕМИУМ: графит + сигнальный оранжевый === */
+      :root {
+        color-scheme: dark;
+        font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+        color: #f2f4f7;
+        background: #0b0c0e;
+        --bg: #0b0c0e;
+        --panel: #14161a;
+        --panel-2: #1a1d22;
+        --line: #262a31;
+        --line-strong: #363c45;
+        --text: #f2f4f7;
+        --hint: #99a2ac;
+        --accent: #ff5f1f;
+        --accent-ink: #14100c;
+        --accent-soft: rgba(255, 95, 31, 0.16);
+        --danger: #ff4d4f;
+        --ok: #35d07f;
+        --mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, monospace;
+        --display: "Arial Black", "Inter", "Segoe UI", system-ui, sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-height: 100vh;
+        margin: 0;
+        background:
+          radial-gradient(1100px 460px at 50% -8%, rgba(255, 95, 31, 0.09), transparent 62%),
+          var(--bg);
+        color: var(--text);
+      }
+
+      button,
+      textarea,
+      input {
+        font: inherit;
+      }
+
+      button {
+        color: inherit;
+      }
+
+      button:focus-visible,
+      textarea:focus-visible,
+      input:focus-visible {
+        outline: 3px solid rgba(255, 95, 31, 0.45);
+        outline-offset: 2px;
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+
+      .app-shell {
+        width: min(100%, 720px);
+        min-height: 100vh;
+        margin: 0 auto;
+        padding: max(18px, env(safe-area-inset-top)) 16px max(28px, env(safe-area-inset-bottom));
+      }
+
+      .topbar {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 24px;
+      }
+
+      .eyebrow {
+        margin: 0 0 6px;
+        color: var(--accent);
+        font-size: 0.74rem;
+        font-weight: 800;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+      }
+
+      h1,
+      h2,
+      h3,
+      p {
+        margin-top: 0;
+      }
+
+      h1 {
+        margin-bottom: 0;
+        font-family: var(--display);
+        font-size: clamp(1.7rem, 7vw, 2.5rem);
+        font-weight: 900;
+        line-height: 1.04;
+        letter-spacing: -0.01em;
+        text-transform: uppercase;
+      }
+
+      h1::after {
+        content: "";
+        display: block;
+        width: 64px;
+        height: 5px;
+        margin-top: 12px;
+        background: var(--accent);
+      }
+
+      h2 {
+        margin-bottom: 6px;
+        font-family: var(--display);
+        font-size: 1.24rem;
+        font-weight: 900;
+        letter-spacing: 0.01em;
+        text-transform: uppercase;
+      }
+
+      .greeting,
+      .subheading,
+      .muted {
+        color: var(--hint);
+      }
+
+      .greeting {
+        margin: 12px 0 0;
+        min-height: 1.35em;
+        font-size: 0.92rem;
+      }
+
+      .button {
+        min-height: 46px;
+        padding: 11px 16px;
+        border: 0;
+        border-radius: 4px;
+        background: var(--accent);
+        color: var(--accent-ink);
+        font-weight: 800;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: opacity 120ms ease, transform 120ms ease, box-shadow 120ms ease;
+      }
+
+      .button:hover:not(:disabled) {
+        box-shadow: 4px 4px 0 rgba(255, 95, 31, 0.35);
+        transform: translate(-2px, -2px);
+      }
+
+      .button:active:not(:disabled) {
+        transform: translateY(1px);
+        box-shadow: none;
+      }
+
+      .button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .button-secondary {
+        border: 1px solid var(--line-strong);
+        background: transparent;
+        color: var(--text);
+      }
+
+      .button-secondary:hover:not(:disabled) {
+        border-color: var(--accent);
+        box-shadow: 4px 4px 0 rgba(255, 95, 31, 0.22);
+      }
+
+      .button-small {
+        min-height: 40px;
+        padding: 8px 12px;
+        border-radius: 4px;
+        white-space: nowrap;
+        font-size: 0.8rem;
+      }
+
+      .notice {
+        margin: 0 0 18px;
+        padding: 12px 14px;
+        border: 1px solid var(--line-strong);
+        border-left: 4px solid var(--accent);
+        border-radius: 4px;
+        background: var(--panel);
+        line-height: 1.45;
+      }
+
+      .notice[data-tone="error"] {
+        border-left-color: var(--danger);
+        color: #ffb3b4;
+      }
+
+      .section-heading {
+        margin-bottom: 14px;
+      }
+
+      .section-heading p {
+        margin-bottom: 0;
+      }
+
+      .section-kicker {
+        margin: 0 0 7px;
+        color: var(--accent);
+        font-size: 0.7rem;
+        font-weight: 800;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+      }
+
+      .service-list,
+      .booking-list {
+        display: grid;
+        gap: 12px;
+      }
+
+      .service-card,
+      .booking-card {
+        width: 100%;
+        padding: 16px;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        background: var(--panel);
+        text-align: left;
+      }
+
+      .service-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        cursor: pointer;
+        transition: border-color 140ms ease, transform 140ms ease, box-shadow 140ms ease;
+      }
+
+      .service-card:hover {
+        border-color: var(--accent);
+        box-shadow: 4px 4px 0 rgba(255, 95, 31, 0.3);
+        transform: translate(-2px, -2px);
+      }
+
+      .service-title {
+        margin: 0 0 5px;
+        font-weight: 800;
+        font-size: 1.02rem;
+      }
+
+      .service-description {
+        margin: 0;
+        color: var(--hint);
+        font-size: 0.87rem;
+        line-height: 1.4;
+      }
+
+      .service-meta {
+        flex: 0 0 auto;
+        text-align: right;
+      }
+
+      .service-price {
+        display: block;
+        font-family: var(--mono);
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--accent);
+      }
+
+      .service-duration {
+        display: block;
+        margin-top: 4px;
+        color: var(--hint);
+        font-size: 0.8rem;
+      }
+
+      .service-bay {
+        display: inline-block;
+        margin-top: 6px;
+        padding: 2px 6px;
+        border: 1px solid var(--line-strong);
+        border-radius: 3px;
+        color: var(--hint);
+        font-size: 0.68rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .back-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 40px;
+        margin: 0 0 16px;
+        padding: 5px 0;
+        border: 0;
+        background: transparent;
+        color: var(--accent);
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        font-size: 0.82rem;
+        cursor: pointer;
+      }
+
+      .selected-service,
+      .summary-card {
+        margin: 14px 0 18px;
+        padding: 14px 16px;
+        border: 1px solid var(--line-strong);
+        border-left: 4px solid var(--accent);
+        border-radius: 4px;
+        background: var(--panel-2);
+      }
+
+      .selected-service {
+        color: var(--hint);
+        font-size: 0.92rem;
+      }
+
+      .date-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .slot-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+        gap: 10px;
+      }
+
+      .date-option,
+      .slot-option {
+        min-height: 64px;
+        padding: 11px;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        background: var(--panel);
+        text-align: left;
+        cursor: pointer;
+        transition: border-color 140ms ease, box-shadow 140ms ease;
+      }
+
+      .date-option {
+        display: grid;
+        gap: 3px;
+      }
+
+      .date-option strong {
+        font-size: 0.98rem;
+      }
+
+      .date-option span,
+      .date-option small {
+        color: var(--hint);
+        text-transform: capitalize;
+        font-size: 0.84rem;
+      }
+
+      .date-option.inactive {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+
+      .slot-option {
+        display: grid;
+        gap: 2px;
+        min-height: 74px;
+        align-content: center;
+      }
+
+      .slot-option:hover,
+      .date-option:not(:disabled):hover {
+        border-color: var(--accent);
+        box-shadow: 3px 3px 0 rgba(255, 95, 31, 0.28);
+      }
+
+      .slot-time {
+        font-family: var(--mono);
+        font-size: 1.06rem;
+        font-weight: 700;
+      }
+
+      .slot-meta {
+        color: var(--hint);
+        font-family: var(--mono);
+        font-size: 0.76rem;
+      }
+
+      .slot-bay {
+        color: var(--accent);
+        font-size: 0.7rem;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+
+      .summary-card {
+        display: grid;
+        gap: 7px;
+      }
+
+      .summary-card strong {
+        font-size: 1.05rem;
+      }
+
+      .summary-card .summary-when {
+        font-family: var(--mono);
+        font-size: 0.92rem;
+      }
+
+      .form-label {
+        display: block;
+        margin: 18px 0 7px;
+        font-weight: 700;
+        font-size: 0.9rem;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+      }
+
+      .form-label .req {
+        color: var(--accent);
+      }
+
+      .text-input,
+      textarea {
+        display: block;
+        width: 100%;
+        padding: 12px;
+        border: 1px solid var(--line-strong);
+        border-radius: 4px;
+        background: var(--panel);
+        color: var(--text);
+      }
+
+      .text-input {
+        min-height: 46px;
+      }
+
+      .text-input::placeholder,
+      textarea::placeholder {
+        color: #6d7681;
+      }
+
+      .text-input:focus,
+      textarea:focus {
+        border-color: var(--accent);
+      }
+
+      textarea {
+        min-height: 96px;
+        resize: vertical;
+      }
+
+      .form-row {
+        display: grid;
+        grid-template-columns: 110px minmax(0, 1fr);
+        gap: 10px;
+      }
+
+      .full-width {
+        width: 100%;
+        margin-top: 18px;
+      }
+
+      .success-panel {
+        padding: 26px 18px;
+        border: 1px solid var(--line-strong);
+        border-top: 5px solid var(--accent);
+        border-radius: 4px;
+        background: var(--panel);
+        text-align: center;
+      }
+
+      .success-mark {
+        display: grid;
+        width: 56px;
+        height: 56px;
+        margin: 0 auto 14px;
+        place-items: center;
+        border: 2px solid var(--accent);
+        border-radius: 4px;
+        background: var(--accent-soft);
+        color: var(--accent);
+        font-size: 1.8rem;
+        font-weight: 900;
+      }
+
+      .success-actions {
+        display: grid;
+        gap: 10px;
+        margin-top: 20px;
+      }
+
+      .booking-card h3 {
+        margin: 0 0 7px;
+        font-size: 1rem;
+        font-weight: 800;
+      }
+
+      .booking-card p {
+        margin: 4px 0;
+        color: var(--hint);
+        font-size: 0.9rem;
+      }
+
+      .booking-card .booking-car {
+        color: var(--text);
+        font-family: var(--mono);
+        font-size: 0.86rem;
+      }
+
+      .booking-card .booking-status {
+        font-weight: 800;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        font-size: 0.76rem;
+      }
+
+      .booking-card[data-status="pending"] { border-left: 4px solid var(--accent); }
+      .booking-card[data-status="confirmed"] { border-left: 4px solid var(--ok); }
+      .booking-card[data-status="completed"] { border-left: 4px solid #4d9fff; }
+      .booking-card[data-status="cancelled"],
+      .booking-card[data-status="no_show"] { border-left: 4px solid var(--danger); }
+
+      .booking-card[data-status="pending"] .booking-status { color: var(--accent); }
+      .booking-card[data-status="confirmed"] .booking-status { color: var(--ok); }
+      .booking-card[data-status="completed"] .booking-status { color: #4d9fff; }
+      .booking-card[data-status="cancelled"] .booking-status,
+      .booking-card[data-status="no_show"] .booking-status { color: var(--danger); }
+
+      .empty-state {
+        padding: 24px 16px;
+        border: 1px dashed var(--line-strong);
+        border-radius: 4px;
+        color: var(--hint);
+        text-align: center;
+      }
+
+      .topbar-actions {
+        display: grid;
+        flex: 0 0 auto;
+        gap: 7px;
+      }
+
+      .topbar-actions .button {
+        min-height: 38px;
+        padding: 7px 10px;
+        font-size: 0.74rem;
+      }
+
+      #open-demo-master {
+        border: 1px solid rgba(255, 95, 31, 0.55);
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+
+      /* === КАТАЛОГ: сезонные предложения и команда === */
+      .curation-section {
+        margin-top: 32px;
+      }
+
+      .design-grid,
+      .masters-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .design-grid {
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      }
+
+      .design-card {
+        overflow: hidden;
+        padding: 0;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        background: var(--panel);
+        text-align: left;
+        cursor: pointer;
+        transition: border-color 140ms ease, box-shadow 140ms ease, transform 140ms ease;
+      }
+
+      .design-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 4px 4px 0 rgba(255, 95, 31, 0.28);
+      }
+
+      .design-card[aria-pressed="true"] {
+        border: 2px solid var(--accent);
+        box-shadow: 0 0 0 3px rgba(255, 95, 31, 0.2);
+      }
+
+      .design-card img {
+        display: block;
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        object-fit: cover;
+        filter: saturate(0.92) contrast(1.05);
+      }
+
+      .design-copy {
+        display: block;
+        padding: 12px;
+      }
+
+      .design-name {
+        display: block;
+        font-weight: 800;
+        font-size: 0.9rem;
+      }
+
+      .design-caption {
+        display: block;
+        margin-top: 4px;
+        color: var(--hint);
+        font-size: 0.78rem;
+        line-height: 1.4;
+      }
+
+      .design-choice {
+        display: block;
+        margin-top: 9px;
+        color: var(--accent);
+        font-size: 0.74rem;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+
+      .masters-grid {
+        gap: 14px;
+      }
+
+      .master-card {
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        background: var(--panel);
+      }
+
+      .master-card img {
+        display: block;
+        width: 100%;
+        aspect-ratio: 4 / 5;
+        object-fit: cover;
+        filter: saturate(0.9) contrast(1.06);
+      }
+
+      .master-copy {
+        padding: 13px;
+      }
+
+      .master-name {
+        margin: 0 0 3px;
+        font-family: var(--display);
+        font-size: 1.06rem;
+        font-weight: 900;
+        text-transform: uppercase;
+      }
+
+      .master-role {
+        margin: 0;
+        color: var(--hint);
+        font-size: 0.8rem;
+      }
+
+      .master-note {
+        margin: 8px 0 0;
+        color: var(--accent);
+        font-size: 0.76rem;
+        font-weight: 700;
+      }
+
+      .curation-note {
+        margin: 10px 0 0;
+        color: var(--hint);
+        font-size: 0.78rem;
+        line-height: 1.5;
+      }
+
+      /* === ПАНЕЛЬ «КАК ЭТО РАБОТАЕТ» === */
+      .steps-panel {
+        margin-top: 30px;
+        padding: 16px;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        background: var(--panel);
+      }
+
+      .steps-panel h2 {
+        font-size: 1.05rem;
+      }
+
+      .steps-list {
+        display: grid;
+        gap: 12px;
+        margin: 12px 0 0;
+        padding: 0;
+        list-style: none;
+        counter-reset: step;
+      }
+
+      .steps-list li {
+        display: grid;
+        grid-template-columns: 34px minmax(0, 1fr);
+        gap: 10px;
+        align-items: start;
+        color: var(--hint);
+        font-size: 0.88rem;
+        line-height: 1.45;
+        counter-increment: step;
+      }
+
+      .steps-list li::before {
+        content: counter(step, decimal-leading-zero);
+        display: grid;
+        place-items: center;
+        width: 34px;
+        height: 34px;
+        border: 1px solid var(--accent);
+        border-radius: 4px;
+        background: var(--accent-soft);
+        color: var(--accent);
+        font-family: var(--mono);
+        font-weight: 700;
+        font-size: 0.82rem;
+      }
+
+      .steps-list strong {
+        color: var(--text);
+      }
+
+      /* === АНАЛИТИКА === */
+      .stat-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 10px;
+        margin-bottom: 18px;
+      }
+
+      .stat-card {
+        padding: 12px 14px;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        background: var(--panel);
+      }
+
+      .stat-card--primary {
+        border-color: rgba(255, 95, 31, 0.55);
+        background: var(--accent-soft);
+      }
+
+      .stat-card--primary .stat-value {
+        font-size: 1.5rem;
+        color: var(--accent);
+      }
+
+      .stat-label {
+        margin: 0 0 4px;
+        color: var(--hint);
+        font-size: 0.78rem;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+      }
+
+      .stat-value {
+        margin: 0;
+        font-family: var(--mono);
+        font-size: 1.3rem;
+        font-weight: 700;
+      }
+
+      .stat-hint {
+        margin: 4px 0 0;
+        color: var(--hint);
+        font-size: 0.76rem;
+      }
+
+      .period-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 16px;
+      }
+
+      .period-row .button {
+        min-height: 36px;
+        padding: 6px 12px;
+        border-radius: 4px;
+        font-size: 0.82rem;
+      }
+
+      .bar-row {
+        display: grid;
+        grid-template-columns: 64px minmax(0, 1fr) 78px;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 6px;
+        font-size: 0.86rem;
+      }
+
+      .bar-track {
+        height: 10px;
+        border: 1px solid var(--line);
+        border-radius: 2px;
+        background: var(--panel-2);
+        overflow: hidden;
+      }
+
+      .bar-fill {
+        height: 100%;
+        background: var(--accent);
+      }
+
+      .bar-value {
+        text-align: right;
+        white-space: nowrap;
+        color: var(--hint);
+        font-family: var(--mono);
+        font-size: 0.8rem;
+      }
+
+      @media (max-width: 420px) {
+        .app-shell {
+          padding-right: 13px;
+          padding-left: 13px;
+        }
+
+        .topbar {
+          align-items: flex-start;
+        }
+
+        .button-small {
+          padding-right: 9px;
+          padding-left: 9px;
+          font-size: 0.76rem;
+        }
+
+        .service-card {
+          padding: 14px 13px;
+          gap: 10px;
+        }
+
+        .form-row {
+          grid-template-columns: 96px minmax(0, 1fr);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Автосервис «СТАЛЬ» · демо</p>
+          <h1>Запись на сервис</h1>
+          <p id="greeting" class="greeting" aria-live="polite">Проверяем Telegram…</p>
+        </div>
+        <div class="topbar-actions">
+          <button id="open-bookings" class="button button-secondary button-small" type="button">Мои записи</button>
+          <button id="open-demo-master" class="button button-small" type="button" hidden>Кабинет мастера</button>
+        </div>
+      </header>
+
+      <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+
+      <section id="screen-catalog" class="screen">
+        <div class="section-heading">
+          <h2>Услуги</h2>
+          <p class="subheading">Выберите работу — покажем свободные посты и время</p>
+        </div>
+        <div id="services-list" class="service-list">
+          <p class="muted">Загружаем услуги…</p>
+        </div>
+
+        <section class="curation-section" aria-labelledby="offers-heading">
+          <div class="section-heading">
+            <p class="section-kicker">Подготовка к зиме</p>
+            <h2 id="offers-heading">Сезонные предложения</h2>
+            <p class="subheading">Отметьте пожелание — добавим его к записи</p>
+          </div>
+          <div class="design-grid">
+            <button class="design-card" type="button" data-wish="Зимняя резина: переобувка и хранение шин до весны" aria-pressed="false">
+              <img src="/images/offer-tires.jpg" alt="Зимние шины у стенда шиномонтажа в тёмном боксе" loading="lazy">
+              <span class="design-copy"><span class="design-name">Переобувка</span><span class="design-caption">Зимняя резина, балансировка и хранение шин</span><span class="design-choice">Добавить пожелание</span></span>
+            </button>
+            <button class="design-card" type="button" data-wish="Проверить подвеску и тормоза перед зимой" aria-pressed="false">
+              <img src="/images/offer-lift.jpg" alt="Автомобиль на подъёмнике в тёмном боксе автосервиса" loading="lazy">
+              <span class="design-copy"><span class="design-name">Проверка перед зимой</span><span class="design-caption">Подвеска, тормоза и люфты по регламенту</span><span class="design-choice">Добавить пожелание</span></span>
+            </button>
+            <button class="design-card" type="button" data-wish="Проверить аккумулятор и электронику" aria-pressed="false">
+              <img src="/images/offer-diagnostics.jpg" alt="Диагностический сканер в руках мастера у автомобиля" loading="lazy">
+              <span class="design-copy"><span class="design-name">Диагностика</span><span class="design-caption">АКБ, генератор и считывание ошибок</span><span class="design-choice">Добавить пожелание</span></span>
+            </button>
+          </div>
+          <p class="curation-note">Это демо-предложения: пожелание попадёт в комментарий к записи, а мастер уточнит детали при приёме.</p>
+        </section>
+
+        <section class="curation-section" aria-labelledby="masters-heading">
+          <div class="section-heading">
+            <p class="section-kicker">Знакомство</p>
+            <h2 id="masters-heading">Наша команда</h2>
+            <p class="subheading">Приёмщики и мастера-практики</p>
+          </div>
+          <div class="masters-grid">
+            <article class="master-card">
+              <img src="/images/master-victor.jpg" alt="Мастер-приёмщик Виктор в тёмном боксе автосервиса" loading="lazy">
+              <div class="master-copy"><h3 class="master-name">Виктор</h3><p class="master-role">Мастер-приёмщик</p><p class="master-note">Диагностика · подвеска · ТО</p></div>
+            </article>
+            <article class="master-card">
+              <img src="/images/master-andrey.jpg" alt="Мастер Андрей у шиномонтажного поста" loading="lazy">
+              <div class="master-copy"><h3 class="master-name">Андрей</h3><p class="master-role">Мастер-приёмщик</p><p class="master-note">Шиномонтаж · развал · колодки</p></div>
+            </article>
+          </div>
+          <p class="curation-note">Фотографии и имена — демонстрационный контент. Замените их на реальные фото команды перед публикацией.</p>
+        </section>
+
+        <aside class="steps-panel" aria-labelledby="steps-title">
+          <h2 id="steps-title">Как это работает</h2>
+          <ol class="steps-list">
+            <li><span><strong>Выберите услугу, дату и время.</strong> Слоты показывают свободный пост или подъёмник на всё окно работ.</span></li>
+            <li><span><strong>Укажите автомобиль и пожелания.</strong> Марка и модель, год выпуска и госномер — чтобы мастер подготовился заранее.</span></li>
+            <li><span><strong>Приезжайте — запись уже в журнале.</strong> Мастер подтверждает или переносит запись в кабинете.</span></li>
+          </ol>
+        </aside>
+      </section>
+
+      <section id="screen-dates" class="screen" hidden>
+        <button id="back-to-catalog" class="back-button" type="button">← Услуги</button>
+        <div class="section-heading">
+          <h2>Выберите дату</h2>
+          <p class="subheading">Расписание на ближайшие 7 дней</p>
+        </div>
+        <div id="date-service" class="selected-service"></div>
+        <div id="dates-list" class="date-grid"></div>
+      </section>
+
+      <section id="screen-times" class="screen" hidden>
+        <button id="back-to-dates" class="back-button" type="button">← Даты</button>
+        <div class="section-heading">
+          <h2 id="times-heading">Свободное время</h2>
+          <p id="times-subheading" class="subheading"></p>
+        </div>
+        <div id="slots-list" class="slot-grid"></div>
+      </section>
+
+      <section id="screen-confirm" class="screen" hidden>
+        <button id="back-to-times" class="back-button" type="button">← Ко времени</button>
+        <div class="section-heading">
+          <h2>Подтверждение</h2>
+          <p class="subheading">Проверьте услугу, время и данные автомобиля</p>
+        </div>
+        <div id="booking-summary" class="summary-card"></div>
+
+        <label class="form-label" for="car-make-model">Марка и модель <span class="req">*</span></label>
+        <input id="car-make-model" class="text-input" type="text" maxlength="80" placeholder="Например, Toyota Camry" autocomplete="off">
+
+        <div class="form-row">
+          <div>
+            <label class="form-label" for="car-year">Год <span class="req">*</span></label>
+            <input id="car-year" class="text-input" type="number" inputmode="numeric" min="1950" max="2035" placeholder="2019">
+          </div>
+          <div>
+            <label class="form-label" for="car-plate">Госномер <span class="req">*</span></label>
+            <input id="car-plate" class="text-input" type="text" maxlength="20" placeholder="A123BC 77" autocomplete="off">
+          </div>
+        </div>
+
+        <label class="form-label" for="booking-comment">Пожелания (необязательно)</label>
+        <textarea id="booking-comment" maxlength="1000" placeholder="Например: шумит на холостых, залить масло 5W-30"></textarea>
+
+        <button id="submit-booking" class="button full-width" type="button">Записаться</button>
+      </section>
+
+      <section id="screen-success" class="screen" hidden>
+        <div class="success-panel">
+          <div class="success-mark" aria-hidden="true">✓</div>
+          <h2>Вы записаны</h2>
+          <p id="success-details" class="muted"></p>
+          <div class="success-actions">
+            <button id="success-catalog" class="button" type="button">Вернуться в каталог</button>
+            <button id="success-bookings" class="button button-secondary" type="button">Мои записи</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="screen-bookings" class="screen" hidden>
+        <button id="bookings-catalog" class="back-button" type="button">← В каталог</button>
+        <div class="section-heading">
+          <h2>Мои записи</h2>
+          <p class="subheading">Ваши визиты на сервис</p>
+        </div>
+        <div id="bookings-list" class="booking-list"></div>
+      </section>
+
+      <section id="screen-admin" class="screen" hidden>
+        <button id="admin-client-demo" class="back-button" type="button">← В клиентское демо</button>
+        <div class="section-heading">
+          <h2>Журнал сервиса</h2>
+          <p id="admin-count" class="subheading"></p>
+        </div>
+        <div class="period-row">
+          <button id="admin-analytics" class="button button-small" type="button">Аналитика сервиса</button>
+          <button id="admin-export" class="button button-secondary button-small" type="button">Скачать журнал (CSV)</button>
+        </div>
+        <div id="admin-list" class="booking-list"></div>
+      </section>
+
+      <section id="screen-analytics" class="screen" hidden>
+        <button id="analytics-back" class="back-button" type="button">← В журнал</button>
+        <div class="section-heading">
+          <h2>Аналитика сервиса</h2>
+          <p id="analytics-period" class="subheading"></p>
+        </div>
+        <div id="analytics-periods" class="period-row"></div>
+        <div id="analytics-stats" class="stat-grid"></div>
+        <div class="section-heading">
+          <h2>Выручка по дням</h2>
+          <p class="subheading">Только завершённые заказы</p>
+        </div>
+        <div id="analytics-days" style="margin-bottom:18px"></div>
+        <div class="section-heading">
+          <h2>Что чаще заказывают</h2>
+          <p class="subheading">Завершённые и подтверждённые работы</p>
+        </div>
+        <div id="analytics-services" class="booking-list" style="margin-bottom:18px"></div>
+        <div class="section-heading">
+          <h2>Популярное время приёма</h2>
+          <p class="subheading">Когда чаще всего записываются</p>
+        </div>
+        <div id="analytics-hours"></div>
+      </section>
+    </main>
+
+    <script>
+      const SERVICE_TIME_ZONE = "Europe/Vilnius";
+      const state = {
+        services: [],
+        workingHours: [],
+        selectedService: null,
+        selectedDate: null,
+        slots: [],
+        selectedSlot: null,
+        selectedWish: null,
+      };
+
+      const datePartsFormatter = new Intl.DateTimeFormat("en-GB", {
+        timeZone: SERVICE_TIME_ZONE,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+      });
+      const dateLabelFormatter = new Intl.DateTimeFormat("ru-RU", {
+        timeZone: SERVICE_TIME_ZONE,
+        day: "numeric",
+        month: "long",
+      });
+      const weekdayFormatter = new Intl.DateTimeFormat("ru-RU", {
+        timeZone: SERVICE_TIME_ZONE,
+        weekday: "long",
+      });
+      const appointmentFormatter = new Intl.DateTimeFormat("ru-RU", {
+        timeZone: SERVICE_TIME_ZONE,
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        hour: "2-digit",
+        minute: "2-digit",
+        hourCycle: "h23",
+      });
+      const clockFormatter = new Intl.DateTimeFormat("ru-RU", {
+        timeZone: SERVICE_TIME_ZONE,
+        hour: "2-digit",
+        minute: "2-digit",
+        hourCycle: "h23",
+      });
+      const currencyFormatter = new Intl.NumberFormat("ru-RU", {
+        maximumFractionDigits: 2,
+      });
+
+      const bayLabels = {
+        lift: "Подъёмник",
+        post: "Пост",
+        tire: "Шиномонтаж",
+      };
+
+      const notice = document.getElementById("notice");
+      const screenNames = ["catalog", "dates", "times", "confirm", "success", "bookings", "admin", "analytics"];
+
+      function currentInitDataRaw() {
+        return window.Telegram?.WebApp?.initData ?? "";
+      }
+
+      function telegramHeaders() {
+        const initDataRaw = currentInitDataRaw();
+        return initDataRaw ? { "X-Telegram-Init-Data": initDataRaw } : {};
+      }
+
+      function setNotice(message = "", tone = "info") {
+        notice.textContent = message;
+        notice.dataset.tone = tone;
+        notice.hidden = !message;
+      }
+
+      function showScreen(name) {
+        for (const screenName of screenNames) {
+          document.getElementById(`screen-${screenName}`).hidden = screenName !== name;
+        }
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      async function readJson(response) {
+        try {
+          return await response.json();
+        } catch {
+          return null;
+        }
+      }
+
+      function formatDateKey(year, month, day) {
+        return `${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+      }
+
+      function serviceTodayKey() {
+        const parts = Object.fromEntries(
+          datePartsFormatter
+            .formatToParts(new Date())
+            .map(({ type, value }) => [type, value]),
+        );
+        return `${parts.year}-${parts.month}-${parts.day}`;
+      }
+
+      function addCalendarDays(dateKey, count) {
+        const [year, month, day] = dateKey.split("-").map(Number);
+        const date = new Date(Date.UTC(year, month - 1, day + count));
+        return formatDateKey(date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate());
+      }
+
+      function weekdayForDate(dateKey) {
+        const [year, month, day] = dateKey.split("-").map(Number);
+        return new Date(Date.UTC(year, month - 1, day)).getUTCDay();
+      }
+
+      function dateAtSafeNoon(dateKey) {
+        const [year, month, day] = dateKey.split("-").map(Number);
+        return new Date(Date.UTC(year, month - 1, day, 12));
+      }
+
+      function humanDate(dateKey) {
+        const date = dateAtSafeNoon(dateKey);
+        const weekday = weekdayFormatter.format(date);
+        const dateText = dateLabelFormatter.format(date);
+        return `${weekday.charAt(0).toUpperCase()}${weekday.slice(1)}, ${dateText}`;
+      }
+
+      function formatLocalDateTime(isoValue) {
+        return appointmentFormatter.format(new Date(isoValue));
+      }
+
+      function formatTimeRange(startIso, endIso) {
+        return `${clockFormatter.format(new Date(startIso))} – ${clockFormatter.format(new Date(endIso))}`;
+      }
+
+      function formatDuration(minutes) {
+        const value = Number(minutes) || 0;
+        if (value < 60) return `${value} мин`;
+        const hours = Math.floor(value / 60);
+        const rest = value % 60;
+        return rest ? `${hours} ч ${rest} мин` : `${hours} ч`;
+      }
+
+      function money(value) {
+        return `${currencyFormatter.format(Number(value))} ₽`;
+      }
+
+      function emptyState(message) {
+        const element = document.createElement("p");
+        element.className = "empty-state";
+        element.textContent = message;
+        return element;
+      }
+
+      function carLine(booking) {
+        if (!booking.car_make_model) return "";
+        const year = booking.car_year ? `, ${booking.car_year}` : "";
+        const plate = booking.car_plate ? ` · ${booking.car_plate}` : "";
+        return `${booking.car_make_model}${year}${plate}`;
+      }
+
+      // Загрузка бренда с бэкенда (/api/brand). Фронт НЕ читает process.env
+      // напрямую — это серверная переменная, недоступная браузеру.
+      async function loadBrand() {
+        try {
+          const response = await fetch("/api/brand");
+          if (!response.ok) throw new Error("brand unavailable");
+          const brand = await readJson(response);
+          const demoMasterButton = document.getElementById("open-demo-master");
+          if (demoMasterButton && brand.demoMode === true) {
+            demoMasterButton.hidden = false;
+            demoMasterButton.textContent = isDemoMaster() ? "К клиентскому демо" : "Кабинет мастера";
+          }
+
+          const titleEl = document.querySelector("title");
+          if (titleEl && brand.title) titleEl.textContent = brand.title;
+
+          const eyebrowEl = document.querySelector(".eyebrow");
+          if (eyebrowEl && brand.name) eyebrowEl.textContent = `${brand.name} · демо`;
+
+          const h1El = document.querySelector("h1");
+          if (h1El && brand.tagline) h1El.textContent = brand.tagline;
+
+          return brand;
+        } catch {
+          console.warn("Failed to load brand, using defaults from HTML");
+          return null;
+        }
+      }
+
+      async function loadIdentity() {
+        const greeting = document.getElementById("greeting");
+        try {
+          const response = await fetch("/api/auth/init-data", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ initDataRaw: currentInitDataRaw() }),
+          });
+          const result = await readJson(response);
+          if (response.ok && result?.valid === true && result.firstName) {
+            greeting.textContent = `Привет, ${result.firstName}`;
+            if (result.demo === true) {
+              setNotice("Демо-режим: записи тестовые и не попадают к мастеру.", "info");
+            }
+          } else {
+            greeting.textContent =
+              "Не удалось подтвердить личность. Откройте приложение через кнопку бота.";
+          }
+        } catch {
+          greeting.textContent = "Не удалось проверить личность Telegram.";
+        }
+      }
+
+      function renderServices() {
+        const list = document.getElementById("services-list");
+        list.replaceChildren();
+        if (state.services.length === 0) {
+          list.append(emptyState("Пока нет доступных услуг."));
+          return;
+        }
+
+        for (const service of state.services) {
+          const card = document.createElement("button");
+          card.className = "service-card";
+          card.type = "button";
+
+          const text = document.createElement("div");
+          const title = document.createElement("p");
+          title.className = "service-title";
+          title.textContent = service.name;
+          text.append(title);
+          if (service.description) {
+            const description = document.createElement("p");
+            description.className = "service-description";
+            description.textContent = service.description;
+            text.append(description);
+          }
+
+          const meta = document.createElement("div");
+          meta.className = "service-meta";
+          const price = document.createElement("span");
+          price.className = "service-price";
+          price.textContent = money(service.price);
+          const duration = document.createElement("span");
+          duration.className = "service-duration";
+          duration.textContent = formatDuration(service.duration_minutes);
+          meta.append(price, duration);
+          if (service.bay_type && bayLabels[service.bay_type]) {
+            const bay = document.createElement("span");
+            bay.className = "service-bay";
+            bay.textContent = bayLabels[service.bay_type];
+            meta.append(bay);
+          }
+          card.append(text, meta);
+
+          card.addEventListener("click", () => {
+            state.selectedService = service;
+            state.selectedDate = null;
+            state.selectedSlot = null;
+            const bayText = service.bay_type && bayLabels[service.bay_type]
+              ? ` · ${bayLabels[service.bay_type]}`
+              : "";
+            document.getElementById("date-service").textContent =
+              `${service.name} · ${money(service.price)} · ${formatDuration(service.duration_minutes)}${bayText}`;
+            renderDates();
+            setNotice();
+            showScreen("dates");
+          });
+          list.append(card);
+        }
+      }
+
+      function renderDates() {
+        const list = document.getElementById("dates-list");
+        list.replaceChildren();
+        const today = serviceTodayKey();
+        const scheduleByWeekday = new Map(
+          state.workingHours.map((item) => [Number(item.weekday), item]),
+        );
+
+        for (let offset = 0; offset < 7; offset += 1) {
+          const dateKey = addCalendarDays(today, offset);
+          const weekday = weekdayForDate(dateKey);
+          const schedule = scheduleByWeekday.get(weekday);
+          const isWorking = Boolean(schedule?.is_working_day);
+          const date = dateAtSafeNoon(dateKey);
+          const weekdayText = weekdayFormatter.format(date);
+          const dateText = dateLabelFormatter.format(date);
+
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = `date-option${isWorking ? "" : " inactive"}`;
+          button.disabled = !isWorking;
+          button.setAttribute(
+            "aria-label",
+            `${weekdayText}, ${dateText}${isWorking ? "" : ", выходной"}`,
+          );
+
+          const weekdayElement = document.createElement("span");
+          weekdayElement.textContent = weekdayText;
+          const dateElement = document.createElement("strong");
+          dateElement.textContent = dateText;
+          button.append(weekdayElement, dateElement);
+          if (!isWorking) {
+            const closed = document.createElement("small");
+            closed.textContent = "Выходной";
+            button.append(closed);
+          }
+
+          if (isWorking) {
+            button.addEventListener("click", () => openDate(dateKey));
+          }
+          list.append(button);
+        }
+      }
+
+      async function loadServices() {
+        const response = await fetch("/api/services", {
+          headers: telegramHeaders(),
+        });
+        const services = await readJson(response);
+        if (!response.ok || !Array.isArray(services)) {
+          throw new Error("Unable to load services");
+        }
+        state.services = services;
+        renderServices();
+      }
+
+      async function loadWorkingHours() {
+        const response = await fetch("/api/working-hours", {
+          headers: telegramHeaders(),
+        });
+        const hours = await readJson(response);
+        if (!response.ok || !Array.isArray(hours)) {
+          throw new Error("Unable to load schedule");
+        }
+        state.workingHours = hours;
+      }
+
+      async function fetchSlotsForSelectedDate() {
+        if (!state.selectedService || !state.selectedDate) {
+          throw new Error("A service and date are required");
+        }
+        const params = new URLSearchParams({
+          date: state.selectedDate,
+          service_id: String(state.selectedService.id),
+        });
+        const response = await fetch(`/api/slots?${params.toString()}`, {
+          headers: telegramHeaders(),
+        });
+        const slots = await readJson(response);
+        if (!response.ok || !Array.isArray(slots)) {
+          if (response.status === 403) {
+            throw new Error("Не удалось подтвердить личность. Откройте приложение через кнопку бота.");
+          }
+          throw new Error("Не удалось загрузить свободное время.");
+        }
+        state.slots = slots;
+        renderSlots();
+      }
+
+      async function openDate(dateKey) {
+        state.selectedDate = dateKey;
+        state.selectedSlot = null;
+        setNotice();
+        document.getElementById("times-heading").textContent = humanDate(dateKey);
+        document.getElementById("times-subheading").textContent =
+          `${state.selectedService.name} · ${formatDuration(state.selectedService.duration_minutes)}`;
+        showScreen("times");
+        document.getElementById("slots-list").replaceChildren(
+          emptyState("Загружаем свободное время…"),
+        );
+        try {
+          await fetchSlotsForSelectedDate();
+          if (state.slots.length === 0) {
+            setNotice("На эту дату свободных постов нет.");
+          }
+        } catch (error) {
+          setNotice(error.message || "Не удалось загрузить свободное время.", "error");
+        }
+      }
+
+      function renderSlots() {
+        const list = document.getElementById("slots-list");
+        list.replaceChildren();
+        if (state.slots.length === 0) {
+          list.append(emptyState("На эту дату свободных постов нет."));
+          return;
+        }
+
+        for (const slot of state.slots) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "slot-option";
+
+          const time = document.createElement("span");
+          time.className = "slot-time";
+          time.textContent = slot.local_time;
+          const until = document.createElement("span");
+          until.className = "slot-meta";
+          until.textContent = `до ${clockFormatter.format(new Date(slot.ends_at))}`;
+          button.append(time, until);
+          if (slot.bay_name) {
+            const bay = document.createElement("span");
+            bay.className = "slot-bay";
+            bay.textContent = slot.bay_name;
+            button.append(bay);
+          }
+
+          button.addEventListener("click", () => {
+            state.selectedSlot = slot;
+            const summary = document.getElementById("booking-summary");
+            summary.replaceChildren();
+            const service = document.createElement("strong");
+            service.textContent = state.selectedService.name;
+            const when = document.createElement("span");
+            when.className = "summary-when";
+            when.textContent = `${formatLocalDateTime(slot.starts_at)} → ${clockFormatter.format(new Date(slot.ends_at))}`;
+            const price = document.createElement("span");
+            price.className = "muted";
+            price.textContent = `${money(state.selectedService.price)} · ${formatDuration(state.selectedService.duration_minutes)}`;
+            summary.append(service, when, price);
+            if (slot.bay_name) {
+              const bay = document.createElement("span");
+              bay.className = "muted";
+              bay.textContent = `Пост: ${slot.bay_name}`;
+              summary.append(bay);
+            }
+            if (state.selectedWish) {
+              const wish = document.createElement("span");
+              wish.className = "muted";
+              wish.textContent = `Пожелание: ${state.selectedWish}`;
+              summary.append(wish);
+            }
+            setNotice();
+            showScreen("confirm");
+          });
+          list.append(button);
+        }
+      }
+
+      function readCarForm() {
+        return {
+          makeModel: document.getElementById("car-make-model").value.trim(),
+          yearRaw: document.getElementById("car-year").value.trim(),
+          plate: document.getElementById("car-plate").value.trim(),
+        };
+      }
+
+      function validateCarForm() {
+        const car = readCarForm();
+        const year = Number(car.yearRaw);
+        const currentYear = new Date().getFullYear();
+        if (car.makeModel.length < 2) {
+          setNotice("Укажите марку и модель автомобиля.", "error");
+          return null;
+        }
+        if (!/^\d{4}$/.test(car.yearRaw) || year < 1950 || year > currentYear + 1) {
+          setNotice("Укажите год выпуска (например, 2019).", "error");
+          return null;
+        }
+        if (!car.plate) {
+          setNotice("Укажите госномер автомобиля.", "error");
+          return null;
+        }
+        return { makeModel: car.makeModel, year, plate: car.plate };
+      }
+
+      async function submitBooking() {
+        if (!state.selectedService || !state.selectedSlot) {
+          setNotice("Сначала выберите свободное время.", "error");
+          return;
+        }
+        const car = validateCarForm();
+        if (!car) return;
+
+        const button = document.getElementById("submit-booking");
+        button.disabled = true;
+        setNotice();
+        const payload = {
+          initDataRaw: currentInitDataRaw(),
+          service_id: state.selectedService.id,
+          starts_at: state.selectedSlot.starts_at,
+          car_make_model: car.makeModel,
+          car_year: car.year,
+          car_plate: car.plate,
+        };
+        const comment = document.getElementById("booking-comment").value.trim();
+        const bookingNotes = [
+          state.selectedWish ? `Пожелание: ${state.selectedWish}` : "",
+          comment,
+        ].filter(Boolean);
+        if (bookingNotes.length) {
+          payload.comment = bookingNotes.join("\n");
+        }
+
+        try {
+          const response = await fetch("/api/bookings", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          const result = await readJson(response);
+
+          if (response.status === 201) {
+            document.getElementById("success-details").textContent =
+              `${state.selectedService.name}, ${formatTimeRange(result.starts_at, result.ends_at)}, ${car.makeModel}`;
+            document.getElementById("booking-comment").value = "";
+            state.selectedSlot = null;
+            setNotice();
+            showScreen("success");
+            return;
+          }
+
+          if (response.status === 409) {
+            state.selectedSlot = null;
+            showScreen("times");
+            try {
+              await fetchSlotsForSelectedDate();
+              setNotice("Это время только что заняли. Список обновлён.", "error");
+            } catch (error) {
+              setNotice(error.message || "Не удалось обновить свободное время.", "error");
+            }
+            return;
+          }
+
+          if (response.status === 403) {
+            setNotice(
+              "Не удалось подтвердить личность. Откройте приложение через кнопку бота.",
+              "error",
+            );
+            return;
+          }
+
+          if (response.status === 422) {
+            setNotice("Это время уже вне графика работы, выберите другое.", "error");
+            return;
+          }
+
+          if (response.status === 400) {
+            setNotice("Проверьте данные автомобиля и время записи.", "error");
+            return;
+          }
+
+          setNotice("Не удалось создать запись. Попробуйте ещё раз.", "error");
+        } catch {
+          setNotice("Не удалось связаться с сервером. Попробуйте ещё раз.", "error");
+        } finally {
+          button.disabled = false;
+        }
+      }
+
+      const statusLabels = {
+        pending: "Ожидает подтверждения",
+        confirmed: "Подтверждена",
+        cancelled: "Отменена",
+        completed: "Завершена",
+        no_show: "Неявка",
+      };
+
+      function renderBookings(bookings) {
+        const list = document.getElementById("bookings-list");
+        list.replaceChildren();
+        if (bookings.length === 0) {
+          list.append(emptyState("Записей пока нет"));
+          return;
+        }
+
+        for (const booking of bookings) {
+          const card = document.createElement("article");
+          card.className = "booking-card";
+          card.dataset.status = booking.status;
+          const title = document.createElement("h3");
+          title.textContent = booking.service_name;
+          const when = document.createElement("p");
+          when.textContent =
+            `${formatLocalDateTime(booking.starts_at)} · ${formatTimeRange(booking.starts_at, booking.ends_at)}`;
+          card.append(title, when);
+
+          const carText = carLine(booking);
+          if (carText) {
+            const car = document.createElement("p");
+            car.className = "booking-car";
+            car.textContent = carText;
+            card.append(car);
+          }
+          if (booking.bay_name) {
+            const bay = document.createElement("p");
+            bay.textContent = `Пост: ${booking.bay_name}`;
+            card.append(bay);
+          }
+
+          const price = document.createElement("p");
+          price.textContent = money(booking.service_price);
+          const status = document.createElement("p");
+          status.className = "booking-status";
+          status.textContent = statusLabels[booking.status] ?? booking.status;
+          card.append(price, status);
+          if (booking.comment) {
+            const note = document.createElement("p");
+            note.textContent = `Пожелания: ${booking.comment}`;
+            card.append(note);
+          }
+          list.append(card);
+        }
+      }
+
+      async function loadMyBookings() {
+        setNotice();
+        const initDataRaw = currentInitDataRaw();
+        const params = new URLSearchParams({ initDataRaw });
+        try {
+          const response = await fetch(`/api/my-bookings?${params.toString()}`);
+          const bookings = await readJson(response);
+          showScreen("bookings");
+          if (response.status === 403) {
+            document.getElementById("bookings-list").replaceChildren();
+            setNotice(
+              "Не удалось подтвердить личность. Откройте приложение через кнопку бота.",
+              "error",
+            );
+            return;
+          }
+          if (!response.ok || !Array.isArray(bookings)) {
+            throw new Error("Не удалось загрузить ваши записи.");
+          }
+          renderBookings(bookings);
+        } catch (error) {
+          document.getElementById("bookings-list").replaceChildren();
+          showScreen("bookings");
+          setNotice(error.message || "Не удалось загрузить ваши записи.", "error");
+        }
+      }
+
+      // Демо-кабинет мастера открывается адресом ?master=1 — но только когда
+      // сервер работает без подключённой базы (см. requireAdmin на бэке).
+      function isDemoMaster() {
+        return new URLSearchParams(window.location.search).get("master") === "1";
+      }
+
+      async function toggleDemoMaster() {
+        const url = new URL(window.location.href);
+        const button = document.getElementById("open-demo-master");
+        if (isDemoMaster()) {
+          url.searchParams.delete("master");
+          window.history.replaceState({}, "", url);
+          button.textContent = "Кабинет мастера";
+          setNotice();
+          showScreen("catalog");
+          return;
+        }
+
+        url.searchParams.set("master", "1");
+        window.history.replaceState({}, "", url);
+        button.disabled = true;
+        button.textContent = "Открываем…";
+        try {
+          const rows = await probeAdmin();
+          if (rows === null) throw new Error("Не удалось открыть демо-журнал.");
+          renderAdminFeed(rows);
+          button.textContent = "К клиентскому демо";
+          setNotice();
+          showScreen("admin");
+        } catch (error) {
+          url.searchParams.delete("master");
+          window.history.replaceState({}, "", url);
+          button.textContent = "Кабинет мастера";
+          setNotice(error.message, "error");
+        } finally {
+          button.disabled = false;
+        }
+      }
+
+      // Пробник роли: стучимся в кабинет. Сервер сам решает (подпись +
+      // ADMIN_CHAT_ID или демо-флаг без базы), клиент видит только 200/403.
+      async function probeAdmin() {
+        const initDataRaw = currentInitDataRaw();
+        const demoMaster = isDemoMaster();
+        if (!initDataRaw && !demoMaster) return null; // вне Telegram -> клиентский режим
+        const params = new URLSearchParams({ initDataRaw });
+        if (demoMaster) params.set("demoMaster", "1");
+        try {
+          const response = await fetch(`/api/admin/bookings?${params.toString()}`);
+          if (response.status !== 200) return null;
+          const rows = await readJson(response);
+          return Array.isArray(rows) ? rows : null;
+        } catch {
+          return null;
+        }
+      }
+
+      // Одно действие мастера над записью: confirm или cancel.
+      // initDataRaw шлём в ТЕЛЕ запроса, чтобы подпись не оседала в логах.
+      async function adminAction(bookingId, action, buttons) {
+        const initDataRaw = currentInitDataRaw();
+        if (!initDataRaw && !isDemoMaster()) {
+          setNotice("Нет Telegram-подписи. Откройте журнал через кнопку бота.", "error");
+          return;
+        }
+        for (const b of buttons) b.disabled = true;
+        setNotice();
+        try {
+          const response = await fetch(`/api/admin/bookings/${bookingId}/${action}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ initDataRaw, demoMaster: isDemoMaster() ? "1" : undefined }),
+          });
+
+          if (response.status === 200) {
+            // Перечитываем журнал целиком — счётчик и список всегда согласованы.
+            const refreshed = await probeAdmin();
+            if (refreshed !== null) renderAdminFeed(refreshed);
+            return;
+          }
+          if (response.status === 403) {
+            setNotice("Не удалось подтвердить доступ мастера. Обновите страницу.", "error");
+            for (const b of buttons) b.disabled = false;
+            return;
+          }
+          if (response.status === 404) {
+            setNotice("Такой записи уже нет. Обновляю журнал.", "error");
+            const refreshed = await probeAdmin();
+            if (refreshed !== null) renderAdminFeed(refreshed);
+            return;
+          }
+          setNotice("Не удалось обновить запись. Попробуйте ещё раз.", "error");
+          for (const b of buttons) b.disabled = false;
+        } catch {
+          setNotice("Нет связи с сервером. Попробуйте ещё раз.", "error");
+          for (const b of buttons) b.disabled = false;
+        }
+      }
+
+      // Скачивание CSV: fetch с подписью в query -> проверка статуса -> blob ->
+      // временная ссылка -> программный клик по скрытой <a download>.
+      async function downloadAdminCsv() {
+        const initDataRaw = currentInitDataRaw();
+        const demoMaster = isDemoMaster();
+        if (!initDataRaw && !demoMaster) {
+          setNotice("Нет Telegram-подписи. Откройте журнал через кнопку бота.", "error");
+          return;
+        }
+        const btn = document.getElementById("admin-export");
+        btn.disabled = true;
+        setNotice();
+        try {
+          const params = new URLSearchParams({ initDataRaw });
+          if (demoMaster) params.set("demoMaster", "1");
+          const response = await fetch(`/api/admin/export.csv?${params.toString()}`);
+          if (response.status === 403) {
+            setNotice("Не удалось подтвердить доступ мастера. Обновите страницу.", "error");
+            return;
+          }
+          if (!response.ok) {
+            setNotice("Не удалось выгрузить файл. Попробуйте ещё раз.", "error");
+            return;
+          }
+          // Песочница Mini App режет программное скачивание молча.
+          // Канонический выход — Telegram.WebApp.openLink в системный браузер;
+          // вне Telegram (Preview/инкогнито) — обычная навигация.
+          const signedUrl = `${window.location.origin}/api/admin/export.csv?${params.toString()}`;
+          const tg = window.Telegram?.WebApp;
+          if (tg && typeof tg.openLink === "function") {
+            tg.openLink(signedUrl);
+          } else {
+            window.location.href = signedUrl;
+            setNotice("Открываю файл в браузере…", "info");
+          }
+        } catch (e) {
+          console.error("export failed:", e);
+          setNotice("Не удалось выгрузить файл. Попробуйте ещё раз.", "error");
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      // Отрисовка журнала сервиса (предстоящие активные записи).
+      function renderAdminFeed(rows) {
+        const list = document.getElementById("admin-list");
+        list.replaceChildren();
+        const countEl = document.getElementById("admin-count");
+        if (countEl) {
+          countEl.textContent =
+            rows.length > 0 ? `Активных записей впереди: ${rows.length}` : "Очередь пуста";
+        }
+        if (rows.length === 0) {
+          list.append(emptyState("Предстоящих активных записей нет."));
+          return;
+        }
+
+        for (const booking of rows) {
+          const card = document.createElement("article");
+          card.className = "booking-card";
+          card.dataset.status = booking.status;
+
+          const title = document.createElement("h3");
+          title.textContent = `${booking.first_name || "Клиент"} · ${booking.service_name}`;
+
+          const when = document.createElement("p");
+          when.textContent =
+            `${formatLocalDateTime(booking.starts_at)} · ${formatTimeRange(booking.starts_at, booking.ends_at)}`;
+
+          const car = document.createElement("p");
+          car.className = "booking-car";
+          car.textContent = carLine(booking) || "Авто не указано";
+
+          const meta = document.createElement("p");
+          meta.className = "muted";
+          const bay = booking.bay_name ? ` · ${booking.bay_name}` : "";
+          meta.textContent = `${money(booking.service_price)}${bay}`;
+
+          const who = document.createElement("p");
+          who.className = "muted";
+          who.textContent = `Telegram ID: ${booking.telegram_user_id}`;
+
+          const status = document.createElement("p");
+          status.className = "booking-status";
+          status.textContent = statusLabels[booking.status] ?? booking.status;
+
+          card.append(title, when, car, meta, who, status);
+
+          if (booking.comment) {
+            const comment = document.createElement("p");
+            comment.className = "muted";
+            comment.textContent = `Пожелания: ${booking.comment}`;
+            card.append(comment);
+          }
+
+          const actions = document.createElement("div");
+          actions.style.cssText = "display:flex;gap:8px;margin-top:12px;flex-wrap:wrap";
+          const cardButtons = [];
+
+          if (booking.status === "pending") {
+            const confirmBtn = document.createElement("button");
+            confirmBtn.type = "button";
+            confirmBtn.className = "button button-small";
+            confirmBtn.textContent = "Подтвердить";
+            confirmBtn.addEventListener("click", () =>
+              adminAction(booking.id, "confirm", cardButtons),
+            );
+            actions.append(confirmBtn);
+            cardButtons.push(confirmBtn);
+          }
+
+          const cancelBtn = document.createElement("button");
+          cancelBtn.type = "button";
+          cancelBtn.className = "button button-small button-secondary";
+          cancelBtn.style.cssText = "border-color:rgba(255,77,79,.6);color:#ff8f90";
+          cancelBtn.textContent = "Отменить";
+          cancelBtn.addEventListener("click", () =>
+            adminAction(booking.id, "cancel", cardButtons),
+          );
+          actions.append(cancelBtn);
+          cardButtons.push(cancelBtn);
+
+          card.append(actions);
+          list.append(card);
+        }
+      }
+
+      document.getElementById("back-to-catalog").addEventListener("click", () => {
+        setNotice();
+        showScreen("catalog");
+      });
+      document.getElementById("back-to-dates").addEventListener("click", () => {
+        setNotice();
+        showScreen("dates");
+      });
+      document.getElementById("back-to-times").addEventListener("click", () => {
+        setNotice();
+        showScreen("times");
+      });
+      document.querySelectorAll(".design-card").forEach((card) => {
+        card.addEventListener("click", () => {
+          state.selectedWish = card.dataset.wish;
+          document.querySelectorAll(".design-card").forEach((option) => {
+            const selected = option === card;
+            option.setAttribute("aria-pressed", String(selected));
+            option.querySelector(".design-choice").textContent = selected
+              ? "Добавлено ✓"
+              : "Добавить пожелание";
+          });
+        });
+      });
+      document.getElementById("submit-booking").addEventListener("click", submitBooking);
+      document.getElementById("open-bookings").addEventListener("click", loadMyBookings);
+      document.getElementById("open-demo-master").addEventListener("click", toggleDemoMaster);
+      document.getElementById("admin-client-demo").addEventListener("click", toggleDemoMaster);
+      document.getElementById("admin-export").addEventListener("click", downloadAdminCsv);
+      document.getElementById("admin-analytics").addEventListener("click", () => loadAnalytics(analyticsState.period));
+      document.getElementById("analytics-back").addEventListener("click", () => showScreen("admin"));
+      document.getElementById("success-bookings").addEventListener("click", loadMyBookings);
+      document.getElementById("bookings-catalog").addEventListener("click", () => {
+        setNotice();
+        showScreen("catalog");
+      });
+      document.getElementById("success-catalog").addEventListener("click", () => {
+        state.selectedService = null;
+        state.selectedDate = null;
+        state.selectedSlot = null;
+        setNotice();
+        showScreen("catalog");
+      });
+
+      // ===== Аналитика сервиса =====
+      const analyticsState = { period: "30" };
+
+      function statCard(label, value, hint, primary = false) {
+        const card = document.createElement("div");
+        card.className = primary ? "stat-card stat-card--primary" : "stat-card";
+        const l = document.createElement("p");
+        l.className = "stat-label";
+        l.textContent = label;
+        const v = document.createElement("p");
+        v.className = "stat-value";
+        v.textContent = value;
+        card.append(l, v);
+        if (hint) {
+          const h = document.createElement("p");
+          h.className = "stat-hint";
+          h.textContent = hint;
+          card.append(h);
+        }
+        return card;
+      }
+
+      function barRow(label, value, max, suffix) {
+        const row = document.createElement("div");
+        row.className = "bar-row";
+        const name = document.createElement("span");
+        name.textContent = label;
+        const track = document.createElement("div");
+        track.className = "bar-track";
+        const fill = document.createElement("div");
+        fill.className = "bar-fill";
+        fill.style.width = `${max > 0 ? Math.max(4, Math.round((value / max) * 100)) : 0}%`;
+        track.append(fill);
+        const val = document.createElement("span");
+        val.className = "bar-value";
+        val.textContent = `${value}${suffix ?? ""}`;
+        row.append(name, track, val);
+        return row;
+      }
+
+      function renderAnalyticsPeriods() {
+        const box = document.getElementById("analytics-periods");
+        box.replaceChildren();
+        const options = [
+          ["7", "7 дней"],
+          ["30", "30 дней"],
+          ["month", "Этот месяц"],
+          ["all", "Всё время"],
+        ];
+        for (const [code, label] of options) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = code === analyticsState.period ? "button button-small" : "button button-secondary button-small";
+          btn.textContent = label;
+          btn.addEventListener("click", () => loadAnalytics(code));
+          box.append(btn);
+        }
+      }
+
+      function renderAnalytics(data) {
+        const s = data.summary;
+        const periodText = `${dateLabelFormatter.format(new Date(`${data.period.from}T12:00:00Z`))} — ${dateLabelFormatter.format(new Date(`${data.period.to}T12:00:00Z`))}`;
+        document.getElementById("analytics-period").textContent =
+          `${periodText} · рабочих дней: ${data.period.workingDays}`;
+
+        const stats = document.getElementById("analytics-stats");
+        stats.replaceChildren(
+          statCard("Выручка завершённых", money(s.revenue_done), `${s.completed} заказ(ов)`, true),
+          statCard("Подтверждено впереди", money(s.revenue_confirmed), `${s.confirmed} записей`),
+          statCard("Ждут подтверждения", money(s.revenue_pending), `${s.pending} записей`),
+          statCard("Средний чек", s.completed > 0 ? money(s.avg_check) : "—", s.completed > 0 ? "по завершённым" : "пока нет заказов"),
+          statCard("Загрузка постов", s.load_pct === null ? "—" : `${s.load_pct}%`, `${s.busy_hours} из ${s.available_hours} ч`),
+          statCard("Отмены и неявки", `${s.losses}`, `${s.loss_share}% от всех записей`),
+          statCard("Постоянные клиенты", `${s.repeat_clients}`, "2 визита и больше"),
+          statCard("Автомобилей", `${s.cars ?? s.clients}`, s.cars !== undefined ? "уникальных госномеров" : "за период"),
+        );
+
+        const days = document.getElementById("analytics-days");
+        days.replaceChildren();
+        if (data.byDay.length === 0) {
+          days.append(emptyState("За этот период записей нет."));
+        } else {
+          const max = Math.max(...data.byDay.map((d) => Number(d.revenue) || 0), 1);
+          for (const d of data.byDay) {
+            const day = new Date(d.day);
+            const label = new Intl.DateTimeFormat("ru-RU", { timeZone: SERVICE_TIME_ZONE, day: "2-digit", month: "2-digit" }).format(day);
+            days.append(barRow(label, Math.round(Number(d.revenue) || 0), max, " ₽"));
+          }
+        }
+
+        const services = document.getElementById("analytics-services");
+        services.replaceChildren();
+        if (data.topServices.length === 0) {
+          services.append(emptyState("Пока нет данных по услугам."));
+        } else {
+          for (const item of data.topServices) {
+            const card = document.createElement("div");
+            card.className = "booking-card";
+            const title = document.createElement("h3");
+            title.textContent = item.name;
+            const meta = document.createElement("p");
+            meta.className = "muted";
+            meta.textContent = `${item.times} раз(а) · ${money(item.revenue)} выручка`;
+            card.append(title, meta);
+            services.append(card);
+          }
+        }
+
+        const hours = document.getElementById("analytics-hours");
+        hours.replaceChildren();
+        if (data.byHour.length === 0) {
+          hours.append(emptyState("Пока нет данных по часам."));
+        } else {
+          const max = Math.max(...data.byHour.map((h) => Number(h.bookings) || 0), 1);
+          for (const h of data.byHour) {
+            hours.append(barRow(`${String(h.hour).padStart(2, "0")}:00`, Number(h.bookings), max));
+          }
+        }
+      }
+
+      async function loadAnalytics(period) {
+        analyticsState.period = period;
+        renderAnalyticsPeriods();
+        showScreen("analytics");
+        const container = document.getElementById("analytics-stats");
+        container.replaceChildren(emptyState("Считаю…"));
+        const params = new URLSearchParams({ period });
+        if (isDemoMaster()) params.set("demoMaster", "1");
+        params.set("initDataRaw", currentInitDataRaw());
+        try {
+          const response = await fetch(`/api/admin/reports?${params.toString()}`);
+          if (response.status === 403) {
+            setNotice("Нет доступа к аналитике. Откройте журнал через кнопку бота.", "error");
+            return;
+          }
+          if (!response.ok) throw new Error("Не удалось загрузить аналитику.");
+          renderAnalytics(await readJson(response));
+        } catch (error) {
+          container.replaceChildren(emptyState(error.message || "Не удалось загрузить аналитику."));
+        }
+      }
+
+      async function initialize() {
+        const telegramApp = window.Telegram?.WebApp;
+        if (telegramApp) {
+          telegramApp.ready();
+          telegramApp.expand();
+        }
+        // Бренд ДО определения роли: шапка правильная независимо от роли.
+        await loadBrand();
+        const adminRows = await probeAdmin();
+
+        if (adminRows !== null) {
+          showScreen("admin");
+          await loadIdentity();
+          renderAdminFeed(adminRows);
+          loadServices().catch(() => {});
+          loadWorkingHours().catch(() => {});
+          return;
+        }
+
+        await loadIdentity();
+        try {
+          await loadServices();
+        } catch {
+          document.getElementById("services-list").replaceChildren(
+            emptyState("Не удалось загрузить услуги."),
+          );
+        }
+        try {
+          await loadWorkingHours();
+        } catch {
+          state.workingHours = [];
+          setNotice("Не удалось загрузить расписание сервиса.", "error");
+        }
+      }
+
+      initialize();
+    </script>
+  </body>
+</html>
